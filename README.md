@@ -4,16 +4,23 @@
   <img src="https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License">
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=for-the-badge" alt="Platform">
+  <br><br>
+  <a href="https://ai-life-guardian.onrender.com" target="_blank">
+    <img src="https://img.shields.io/badge/🚀_LIVE_DEMO-ai--life--guardian.onrender.com-00C853?style=for-the-badge&logoColor=white" alt="Live Demo">
+  </a>
 </p>
 
 # 🛡️ AI Life Guardian
 
 > **An Intelligent Safety & Emergency Response Simulator** — a full-stack web application that monitors simulated sensor data (motion, audio, vision, heart rate), evaluates threat levels using AI-inspired heuristics, and dispatches emergency alerts with evidence logging.
 
+### 🌐 Live Demo: **[https://ai-life-guardian.onrender.com](https://ai-life-guardian.onrender.com)**
+
 ---
 
 ## 📋 Table of Contents
 
+- [Live Demo](#-live-demo-httpsai-life-guardianonrendercom)
 - [Overview](#-overview)
 - [Key Features](#-key-features)
 - [Tech Stack](#-tech-stack)
