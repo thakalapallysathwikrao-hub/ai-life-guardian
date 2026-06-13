@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Life Guardian - Intelligent Safety & Emergency Response Simulator</title>
+    <!-- CSS Dependencies -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- SMARTPHONE EMULATOR (LEFT) -->
+        <div class="phone-mockup" id="phoneCasing">
+            <div class="phone-screen">
+                
+                <!-- Status Bar -->
+                <div class="status-bar">
+                    <div class="time" id="statusBarTime">23:52</div>
+                    <div class="right-icons">
+                        <span id="gpsCoordsText" style="font-size: 0.6rem; opacity: 0.7; margin-right: 6px;">GPS: 12.9716, 77.5946</span>
+                        <i class="fa-solid fa-signal"></i>
+                        <i class="fa-solid fa-wifi"></i>
+                        <i class="fa-solid fa-battery-three-quarters"></i>
+                    </div>
+                </div>
+
+                <!-- App Header -->
+                <div class="app-header">
+                    <div class="app-title">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Life Guardian</span>
+                    </div>
+                    <div class="pulsing-indicator" id="statusBeacon"></div>
+                </div>
+
+                <!-- SOS Emergency Active Overlay -->
+                <div class="sos-overlay" id="sosOverlay">
+                    <!-- Step 1: Countdown Mode -->
+                    <div id="countdownMode">
+                        <div class="sos-title">Emergency Triggered</div>
+                        <div class="sos-desc">AI Risk Evaluation exceeds safety thresholds. Dispatching alerts.</div>
+                        
+                        <div class="countdown-wrapper">
+                            <svg class="countdown-svg">
+                                <circle class="countdown-track" cx="65" cy="65" r="60"></circle>
+                                <circle class="countdown-fill" id="countdownProgress" cx="65" cy="65" r="60"></circle>
+                            </svg>
+                            <div class="countdown-num" id="countdownNumber">10</div>
+                        </div>
+
+                        <div class="cancel-sec">
+                            <input type="password" class="pin-input" id="pinCancelInput" maxlength="4" placeholder="ENTER PIN TO CANCEL" autocomplete="off">
+                            <button class="btn-cancel" id="btnCancelSOS">Abort Alert</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Critical Dispatch Mode -->
+                    <div class="active-crisis-mode" id="crisisMode">
+                        <div class="sos-title" style="animation: pulse-scale 0.5s infinite alternate;">DISPATCHING SOS</div>
+                        <div class="crisis-pill">CRITICAL THREAT REGISTERED</div>
+                        
+                        <div style="font-size: 0.8rem; margin: 15px 0; display: flex; flex-direction: column; gap: 8px;">
+                            <div><i class="fa-solid fa-volume-high" style="color: var(--danger);"></i> Siren playing at 100% volume</div>
+                            <div><i class="fa-solid fa-location-arrow" style="color: #38bdf8; animation: beacon 1s infinite;"></i> Transmitting Live Coordinates</div>
+                        </div>
+
+                        <div class="evidence-box" id="evidenceLog">
+                            [00:00] Initializing recording...<br>
+                            [00:01] Visual profile: Panic state recorded.<br>
+                            [00:02] Decibel scream logged: 94dB.
+                        </div>
+
+                        <button class="btn-primary" id="btnResetSystem" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; margin-top: 15px;">
+                            Reset & Safe Mode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page Tabs Content -->
+                <div class="tab-content">
+                    
+                    <!-- TAB 1: SAFETY DASHBOARD -->
+                    <div class="tab-page active" id="tab-dashboard">
+                        
+                        <!-- Circular Gauge Card -->
+                        <div class="gauge-card">
+                            <div class="gauge-svg-container">
+                                <svg class="gauge-svg" width="140" height="140">
+                                    <circle class="gauge-track" cx="70" cy="70" r="60"></circle>
+                                    <circle class="gauge-fill" id="riskGaugeFill" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="377"></circle>
+                                </svg>
+                                <div class="gauge-value">
+                                    <span class="gauge-num" id="riskNumText">0%</span>
+                                    <span class="gauge-lbl">Threat</span>
+                                </div>
+                            </div>
+                            <div class="status-badge" id="safetyStatusText">SAFE & SECURE</div>
+                        </div>
+
+                        <!-- Vision Module -->
+                        <div class="module-card">
+                            <div class="module-header">
+                                <span><i class="fa-solid fa-eye"></i> VISION ANALYSIS</span>
+                                <span style="font-size: 0.65rem; color: #10b981;" id="cameraStatusLabel">WEB CAMERA OK</span>
+                            </div>
+                            <div class="camera-preview-container">
+                                <video id="cameraStream" autoplay playsinline muted></video>
+                                <canvas id="visionCanvas"></canvas>
+                                <div class="camera-overlay" id="visionOverlayText">Face Scan: Scanning</div>
+                            </div>
+                        </div>
+
+                        <!-- Grid: Audio distress & Kinematics acceleration -->
+                        <div class="sensor-grid">
+                            
+                            <!-- Audio Monitor -->
+                            <div class="audio-box">
+                                <div class="module-header">
+                                    <span><i class="fa-solid fa-microphone"></i> ACOUSTIC</span>
+                                </div>
+                                <div class="mini-chart-container">
+                                    <canvas id="audioWaveCanvas" class="mini-chart"></canvas>
+                                </div>
+                                <div style="font-size: 0.65rem; display: flex; justify-content: space-between; color: var(--text-secondary);">
+                                    <span>Decibel: <strong id="audioDbText" style="color: var(--text-primary);">30dB</strong></span>
+                                    <span id="audioTriggerStatus" style="color: var(--safe); font-weight: 600;">QUIET</span>
+                                </div>
+                            </div>
+
+                            <!-- Motion Monitor -->
+                            <div class="motion-box">
+                                <div class="module-header">
+                                    <span><i class="fa-solid fa-gauge-high"></i> MOTION</span>
+                                </div>
+                                <div class="mini-chart-container">
+                                    <canvas id="motionChartCanvas" class="mini-chart"></canvas>
+                                </div>
+                                <div style="font-size: 0.65rem; display: flex; justify-content: space-between; color: var(--text-secondary);">
+                                    <span>G-Force: <strong id="motionGText" style="color: var(--text-primary);">1.0G</strong></span>
+                                    <span id="motionTriggerStatus" style="color: var(--safe); font-weight: 600;">STABLE</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: LIVE MAP -->
+                    <div class="tab-page" id="tab-map">
+                        <div class="module-header" style="margin-bottom: 2px;">
+                            <span><i class="fa-solid fa-map-location-dot"></i> EMERGENCY RESPONDER ROUTING</span>
+                        </div>
+                        <div class="map-container" id="leafletMap"></div>
+                        
+                        <div class="near-facilities-card">
+                            <span class="section-title">Nearest Assistance Facilities</span>
+                            <div class="facility-list" id="facilityList">
+                                <div class="facility-item">
+                                    <div class="facility-icon hospital"><i class="fa-solid fa-square-h"></i></div>
+                                    <div class="facility-details">
+                                        <div class="facility-name">City General Hospital</div>
+                                        <div class="facility-dist">Calculating distance...</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; color: var(--text-secondary);"></i>
+                                </div>
+                                <div class="facility-item">
+                                    <div class="facility-icon police"><i class="fa-solid fa-building-shield"></i></div>
+                                    <div class="facility-details">
+                                        <div class="facility-name">District Police Command</div>
+                                        <div class="facility-dist">Calculating distance...</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; color: var(--text-secondary);"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: CONFIGURATION SETTINGS -->
+                    <div class="tab-page" id="tab-settings">
+                        <div class="module-header">
+                            <span><i class="fa-solid fa-sliders"></i> EMERGENCY PROTOCOL SETTINGS</span>
+                        </div>
+                        <div class="near-facilities-card" style="padding: 18px;">
+                            <form class="settings-form" id="settingsForm" onsubmit="event.preventDefault();">
+                                
+                                <div class="form-group">
+                                    <label for="inputContactEmail">Primary Emergency Contact Email</label>
+                                    <input type="email" id="inputContactEmail" value="guardian.responder@safety.net" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="inputContactPhone">Primary Emergency Contact SMS</label>
+                                    <input type="tel" id="inputContactPhone" value="+1 (555) 019-2831" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="inputSecurityPin">SOS Deactivation PIN</label>
+                                    <input type="text" id="inputSecurityPin" maxlength="4" value="1234" required style="letter-spacing: 2px; text-align: center; font-weight: 700;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="selectSensorSensitivity">Fall Sensor Sensitivity</label>
+                                    <select id="selectSensorSensitivity">
+                                        <option value="low">Low (Threshold: 3.5G)</option>
+                                        <option value="medium" selected>Medium (Threshold: 2.8G)</option>
+                                        <option value="high">High (Threshold: 2.2G)</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn-primary" id="btnSaveSettings" style="margin-top: 5px;">
+                                    Save Safety Profiles
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- NEW: Incident History Database Card -->
+                        <div class="near-facilities-card" style="padding: 14px; margin-top: 5px; max-height: 180px; display: flex; flex-direction: column;">
+                            <span class="section-title" style="margin-bottom: 8px; font-size: 0.72rem; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> SQLite Incident Archive
+                            </span>
+                            <div class="facility-list" id="dbIncidentList" style="overflow-y: auto; max-height: 130px; gap: 8px;">
+                                <div style="font-size: 0.68rem; color: var(--text-secondary); text-align: center; padding: 10px; border: 1px dashed rgba(255,255,255,0.05); border-radius: 8px;">
+                                    No historical logs found in database.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Tab Navigation -->
+                <div class="phone-tabs">
+                    <button class="tab-btn active" data-tab="tab-dashboard">
+                        <i class="fa-solid fa-house-medical"></i>
+                        <span>Status</span>
+                    </button>
+                    <button class="tab-btn" data-tab="tab-map" id="tabBtnMap">
+                        <i class="fa-solid fa-map"></i>
+                        <span>Maps</span>
+                    </button>
+                    <button class="tab-btn" data-tab="tab-settings">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- DEVELOPER SIMULATOR COCKPIT (RIGHT) -->
+        <div class="cockpit-panel">
+            
+            <div class="cockpit-header">
+                <div class="cockpit-title">
+                    <i class="fa-solid fa-terminal"></i>
+                    <h2>Developer Simulation Console</h2>
+                </div>
+                <div style="font-size: 0.65rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
+                    <span class="pulsing-indicator" style="--current-color: #22c55e;"></span>
+                    <span>SIMULATOR LIVE</span>
+                </div>
+            </div>
+
+            <!-- Quick Threat Scenarios Injector -->
+            <div class="panel-section">
+                <span class="section-title">Emergency Scenarios (Click to Inject)</span>
+                <div class="scenarios-grid">
+                    
+                    <button class="scenario-btn" id="btnSimFall">
+                        <i class="fa-solid fa-person-falling"></i>
+                        <div>
+                            <span class="scenario-name">Elderly Fall Event</span>
+                            <span class="scenario-desc">Spikes G-Force, then motion stops</span>
+                        </div>
+                    </button>
+
+                    <button class="scenario-btn" id="btnSimScream">
+                        <i class="fa-solid fa-volume-xmark"></i>
+                        <div>
+                            <span class="scenario-name">Vocal Distress Signal</span>
+                            <span class="scenario-desc">Triggers decibels & speech matcher</span>
+                        </div>
+                    </button>
+
+                    <button class="scenario-btn" id="btnSimCrash">
+                        <i class="fa-solid fa-car-burst"></i>
+                        <div>
+                            <span class="scenario-name">Vehicle Accident</span>
+                            <span class="scenario-desc">Sudden multi-directional deceleration</span>
+                        </div>
+                    </button>
+
+                    <button class="scenario-btn" id="btnSimPanic">
+                        <i class="fa-solid fa-face-grimace"></i>
+                        <div>
+                            <span class="scenario-name">Panic Expression</span>
+                            <span class="scenario-desc">Mocks Computer Vision fear metrics</span>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Custom Sensor Override Sliders -->
+            <div class="panel-section">
+                <span class="section-title">Manual Sensor Adjustments</span>
+                <div class="sliders-grid">
+                    
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Acoustic Decibel</span>
+                            <span class="slider-val" id="slideValDb">30 dB</span>
+                        </div>
+                        <input type="range" id="sliderDb" min="20" max="120" value="30">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Motion Impact</span>
+                            <span class="slider-val" id="slideValG">1.0 G</span>
+                        </div>
+                        <input type="range" id="sliderG" min="0.5" max="6.0" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Heart Rate (Simulated)</span>
+                            <span class="slider-val" id="slideValHr">72 BPM</span>
+                        </div>
+                        <input type="range" id="sliderHr" min="40" max="180" value="72">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Facial Fear Index</span>
+                            <span class="slider-val" id="slideValFear">5%</span>
+                        </div>
+                        <input type="range" id="sliderFear" min="0" max="100" value="5">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Terminal Logger -->
+            <div class="panel-section" style="flex: 1; display: flex; flex-direction: column;">
+                <span class="section-title">Security & Sensor Activity Log</span>
+                <div class="terminal-card">
+                    <div class="terminal-header">
+                        <div style="display: flex; gap: 5px;">
+                            <span class="terminal-dot green"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot red"></span>
+                        </div>
+                        <span>SYSTEM LOG TERMINAL</span>
+                        <button class="terminal-clear-btn" id="btnClearTerminal">
+                            <i class="fa-solid fa-trash-can"></i> Clear
+                        </button>
+                    </div>
+                    <div class="terminal-logs" id="terminalLog">
+                        <!-- Entries added dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+    <script src="demo_control.js"></script>
+</body>
+</html>

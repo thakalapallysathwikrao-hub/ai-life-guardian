@@ -1,0 +1,5 @@
+node_modules/
+guardian.db
+evidence_logs/
+package-lock.json
+.vscode/
